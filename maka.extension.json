@@ -1,0 +1,811 @@
+{
+  "schemaVersion": 1,
+  "id": "maka.activity-monitor",
+  "displayName": "Activity Monitor",
+  "description": "Inspect CPU, memory, and running processes in the quick launcher, and safely quit unresponsive tasks.",
+  "application": {
+    "host": {
+      "implementation": {
+        "kind": "javascript",
+        "module": "host.js",
+        "realm": "dedicated"
+      },
+      "configuration": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "imports": {},
+      "exports": {
+        "activityMonitor": {
+          "contract": {
+            "name": "maka.activity_monitor.ActivityMonitor",
+            "version": 1,
+            "transport": "remote",
+            "interface": {
+              "kind": "service",
+              "methods": {
+                "snapshot": {
+                  "mode": "query",
+                  "input": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ActivityMonitorSnapshotInput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "sortBy": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/ActivityMonitorSortField"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "sortOrder": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/ActivityMonitorSortOrder"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "query": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "limit": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "format": "uint32",
+                        "minimum": 0,
+                        "default": null
+                      }
+                    },
+                    "$defs": {
+                      "ActivityMonitorSortField": {
+                        "type": "string",
+                        "enum": [
+                          "cpu",
+                          "memory",
+                          "name",
+                          "pid"
+                        ]
+                      },
+                      "ActivityMonitorSortOrder": {
+                        "type": "string",
+                        "enum": [
+                          "desc",
+                          "asc"
+                        ]
+                      }
+                    }
+                  },
+                  "output": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ActivityMonitorSnapshotOutput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "overview",
+                      "processes",
+                      "totalMatched"
+                    ],
+                    "properties": {
+                      "overview": {
+                        "$ref": "#/$defs/ActivityMonitorSystemOverview"
+                      },
+                      "processes": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/ActivityMonitorProcessInfo"
+                        }
+                      },
+                      "totalMatched": {
+                        "type": "integer",
+                        "format": "uint32",
+                        "minimum": 0
+                      }
+                    },
+                    "$defs": {
+                      "ActivityMonitorSystemOverview": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "cpuPercent",
+                          "cpuCores",
+                          "memoryUsedBytes",
+                          "memoryTotalBytes",
+                          "memoryPercent",
+                          "processCount",
+                          "sampledAtMs",
+                          "platform"
+                        ],
+                        "properties": {
+                          "cpuPercent": {
+                            "type": "number",
+                            "format": "float"
+                          },
+                          "cpuCores": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                          },
+                          "loadAvg1m": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "format": "float"
+                          },
+                          "memoryUsedBytes": {
+                            "type": "integer",
+                            "format": "uint64",
+                            "minimum": 0
+                          },
+                          "memoryTotalBytes": {
+                            "type": "integer",
+                            "format": "uint64",
+                            "minimum": 0
+                          },
+                          "memoryPercent": {
+                            "type": "number",
+                            "format": "float"
+                          },
+                          "processCount": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                          },
+                          "sampledAtMs": {
+                            "type": "integer",
+                            "format": "uint64",
+                            "minimum": 0
+                          },
+                          "platform": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "ActivityMonitorProcessInfo": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "pid",
+                          "ppid",
+                          "name",
+                          "command",
+                          "user",
+                          "state",
+                          "cpuPercent",
+                          "memoryBytes",
+                          "protected"
+                        ],
+                        "properties": {
+                          "pid": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                          },
+                          "ppid": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "command": {
+                            "type": "string"
+                          },
+                          "user": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "cpuPercent": {
+                            "type": "number",
+                            "format": "float"
+                          },
+                          "memoryBytes": {
+                            "type": "integer",
+                            "format": "uint64",
+                            "minimum": 0
+                          },
+                          "startToken": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "protected": {
+                            "type": "boolean"
+                          },
+                          "protectedReason": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/$defs/ActivityMonitorProtectedReason"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "ActivityMonitorProtectedReason": {
+                        "type": "string",
+                        "enum": [
+                          "system",
+                          "selfProcess",
+                          "ancestor"
+                        ]
+                      }
+                    }
+                  },
+                  "resources": {}
+                },
+                "stop": {
+                  "mode": "mutation",
+                  "input": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ActivityMonitorStopInput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "pid",
+                      "mode"
+                    ],
+                    "properties": {
+                      "pid": {
+                        "type": "integer",
+                        "format": "uint32",
+                        "minimum": 0
+                      },
+                      "mode": {
+                        "$ref": "#/$defs/ActivityMonitorStopMode"
+                      },
+                      "expectedName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "expectedStartToken": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      }
+                    },
+                    "$defs": {
+                      "ActivityMonitorStopMode": {
+                        "type": "string",
+                        "enum": [
+                          "terminate",
+                          "forceQuit"
+                        ]
+                      }
+                    }
+                  },
+                  "output": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ActivityMonitorStopOutput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "pid",
+                      "mode",
+                      "outcome"
+                    ],
+                    "properties": {
+                      "pid": {
+                        "type": "integer",
+                        "format": "uint32",
+                        "minimum": 0
+                      },
+                      "mode": {
+                        "$ref": "#/$defs/ActivityMonitorStopMode"
+                      },
+                      "outcome": {
+                        "$ref": "#/$defs/ActivityMonitorStopOutcome"
+                      },
+                      "protectedReason": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/ActivityMonitorProtectedReason"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "detail": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "$defs": {
+                      "ActivityMonitorStopMode": {
+                        "type": "string",
+                        "enum": [
+                          "terminate",
+                          "forceQuit"
+                        ]
+                      },
+                      "ActivityMonitorStopOutcome": {
+                        "type": "string",
+                        "enum": [
+                          "signaled",
+                          "protected",
+                          "notFound",
+                          "permissionDenied",
+                          "identityMismatch",
+                          "failed"
+                        ]
+                      },
+                      "ActivityMonitorProtectedReason": {
+                        "type": "string",
+                        "enum": [
+                          "system",
+                          "selfProcess",
+                          "ancestor"
+                        ]
+                      }
+                    }
+                  },
+                  "resources": {}
+                }
+              }
+            }
+          },
+          "availability": "required"
+        }
+      }
+    },
+    "ui": {
+      "module": "ui.js",
+      "configuration": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "imports": {
+        "activityMonitor": {
+          "contract": {
+            "name": "maka.activity_monitor.ActivityMonitor",
+            "version": 1,
+            "transport": "remote",
+            "interface": {
+              "kind": "service",
+              "methods": {
+                "snapshot": {
+                  "mode": "query",
+                  "input": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ActivityMonitorSnapshotInput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "sortBy": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/ActivityMonitorSortField"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "sortOrder": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/ActivityMonitorSortOrder"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "query": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "limit": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "format": "uint32",
+                        "minimum": 0,
+                        "default": null
+                      }
+                    },
+                    "$defs": {
+                      "ActivityMonitorSortField": {
+                        "type": "string",
+                        "enum": [
+                          "cpu",
+                          "memory",
+                          "name",
+                          "pid"
+                        ]
+                      },
+                      "ActivityMonitorSortOrder": {
+                        "type": "string",
+                        "enum": [
+                          "desc",
+                          "asc"
+                        ]
+                      }
+                    }
+                  },
+                  "output": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ActivityMonitorSnapshotOutput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "overview",
+                      "processes",
+                      "totalMatched"
+                    ],
+                    "properties": {
+                      "overview": {
+                        "$ref": "#/$defs/ActivityMonitorSystemOverview"
+                      },
+                      "processes": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/ActivityMonitorProcessInfo"
+                        }
+                      },
+                      "totalMatched": {
+                        "type": "integer",
+                        "format": "uint32",
+                        "minimum": 0
+                      }
+                    },
+                    "$defs": {
+                      "ActivityMonitorSystemOverview": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "cpuPercent",
+                          "cpuCores",
+                          "memoryUsedBytes",
+                          "memoryTotalBytes",
+                          "memoryPercent",
+                          "processCount",
+                          "sampledAtMs",
+                          "platform"
+                        ],
+                        "properties": {
+                          "cpuPercent": {
+                            "type": "number",
+                            "format": "float"
+                          },
+                          "cpuCores": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                          },
+                          "loadAvg1m": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "format": "float"
+                          },
+                          "memoryUsedBytes": {
+                            "type": "integer",
+                            "format": "uint64",
+                            "minimum": 0
+                          },
+                          "memoryTotalBytes": {
+                            "type": "integer",
+                            "format": "uint64",
+                            "minimum": 0
+                          },
+                          "memoryPercent": {
+                            "type": "number",
+                            "format": "float"
+                          },
+                          "processCount": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                          },
+                          "sampledAtMs": {
+                            "type": "integer",
+                            "format": "uint64",
+                            "minimum": 0
+                          },
+                          "platform": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "ActivityMonitorProcessInfo": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "pid",
+                          "ppid",
+                          "name",
+                          "command",
+                          "user",
+                          "state",
+                          "cpuPercent",
+                          "memoryBytes",
+                          "protected"
+                        ],
+                        "properties": {
+                          "pid": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                          },
+                          "ppid": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "command": {
+                            "type": "string"
+                          },
+                          "user": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "cpuPercent": {
+                            "type": "number",
+                            "format": "float"
+                          },
+                          "memoryBytes": {
+                            "type": "integer",
+                            "format": "uint64",
+                            "minimum": 0
+                          },
+                          "startToken": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "protected": {
+                            "type": "boolean"
+                          },
+                          "protectedReason": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/$defs/ActivityMonitorProtectedReason"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "ActivityMonitorProtectedReason": {
+                        "type": "string",
+                        "enum": [
+                          "system",
+                          "selfProcess",
+                          "ancestor"
+                        ]
+                      }
+                    }
+                  },
+                  "resources": {}
+                },
+                "stop": {
+                  "mode": "mutation",
+                  "input": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ActivityMonitorStopInput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "pid",
+                      "mode"
+                    ],
+                    "properties": {
+                      "pid": {
+                        "type": "integer",
+                        "format": "uint32",
+                        "minimum": 0
+                      },
+                      "mode": {
+                        "$ref": "#/$defs/ActivityMonitorStopMode"
+                      },
+                      "expectedName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "expectedStartToken": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      }
+                    },
+                    "$defs": {
+                      "ActivityMonitorStopMode": {
+                        "type": "string",
+                        "enum": [
+                          "terminate",
+                          "forceQuit"
+                        ]
+                      }
+                    }
+                  },
+                  "output": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ActivityMonitorStopOutput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "pid",
+                      "mode",
+                      "outcome"
+                    ],
+                    "properties": {
+                      "pid": {
+                        "type": "integer",
+                        "format": "uint32",
+                        "minimum": 0
+                      },
+                      "mode": {
+                        "$ref": "#/$defs/ActivityMonitorStopMode"
+                      },
+                      "outcome": {
+                        "$ref": "#/$defs/ActivityMonitorStopOutcome"
+                      },
+                      "protectedReason": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/ActivityMonitorProtectedReason"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "detail": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "$defs": {
+                      "ActivityMonitorStopMode": {
+                        "type": "string",
+                        "enum": [
+                          "terminate",
+                          "forceQuit"
+                        ]
+                      },
+                      "ActivityMonitorStopOutcome": {
+                        "type": "string",
+                        "enum": [
+                          "signaled",
+                          "protected",
+                          "notFound",
+                          "permissionDenied",
+                          "identityMismatch",
+                          "failed"
+                        ]
+                      },
+                      "ActivityMonitorProtectedReason": {
+                        "type": "string",
+                        "enum": [
+                          "system",
+                          "selfProcess",
+                          "ancestor"
+                        ]
+                      }
+                    }
+                  },
+                  "resources": {}
+                }
+              }
+            }
+          },
+          "cardinality": {
+            "kind": "one"
+          }
+        }
+      },
+      "contributions": {
+        "tool": {
+          "kind": "view",
+          "contract": "maka.quick-launcher.tool"
+        },
+        "panel": {
+          "kind": "view",
+          "contract": "maka.quick-launcher.panel"
+        }
+      }
+    }
+  },
+  "localizations": {
+    "zh-CN": {
+      "displayName": "活动监视器",
+      "description": "在快捷启动器中查看 CPU、内存与运行中的进程，并安全退出无响应的任务。"
+    },
+    "zh-TW": {
+      "displayName": "活動監視器",
+      "description": "在快速啟動器中檢視 CPU、記憶體與執行中的處理程序，並安全結束無回應的工作。"
+    },
+    "zh-HK": {
+      "displayName": "活動監視器",
+      "description": "在快速啟動器中查看 CPU、記憶體與執行中的程序，並安全結束無回應的工作。"
+    },
+    "ja": {
+      "displayName": "アクティビティモニタ",
+      "description": "クイックランチャーで CPU、メモリ、実行中のプロセスを確認し、応答しないタスクを安全に終了します。"
+    },
+    "ko": {
+      "displayName": "활성 상태 보기",
+      "description": "빠른 실행기에서 CPU, 메모리 및 실행 중인 프로세스를 확인하고 응답하지 않는 작업을 안전하게 종료합니다."
+    },
+    "es": {
+      "displayName": "Monitor de actividad",
+      "description": "Inspecciona la CPU, la memoria y los procesos en ejecución desde el lanzador rápido y cierra con seguridad las tareas que no responden."
+    },
+    "fr": {
+      "displayName": "Moniteur d’activité",
+      "description": "Inspectez le CPU, la mémoire et les processus en cours depuis le lanceur rapide et quittez en toute sécurité les tâches qui ne répondent plus."
+    },
+    "de": {
+      "displayName": "Aktivitätsanzeige",
+      "description": "CPU, Arbeitsspeicher und laufende Prozesse im Schnellstarter prüfen und nicht reagierende Aufgaben sicher beenden."
+    },
+    "pt-BR": {
+      "displayName": "Monitor de Atividade",
+      "description": "Inspecione CPU, memória e processos em execução no iniciador rápido e encerre com segurança tarefas que não respondem."
+    },
+    "ru": {
+      "displayName": "Мониторинг системы",
+      "description": "Просматривайте загрузку ЦП, память и запущенные процессы в быстром запуске и безопасно завершайте зависшие задачи."
+    },
+    "it": {
+      "displayName": "Monitoraggio Attività",
+      "description": "Controlla CPU, memoria e processi in esecuzione nell’avvio rapido e chiudi in sicurezza le attività che non rispondono."
+    }
+  }
+}

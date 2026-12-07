@@ -1,0 +1,13 @@
+{
+  "name": "maka-plugin-activity-monitor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Activity Monitor Quick Tool plugin for Maka — live CPU, memory, and process management",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "sh scripts/build.sh",
+    "test": "node --test tests/*.test.ts",
+    "check": "node scripts/check-bundle.mjs"
+  }
+}
