@@ -27,9 +27,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const makaCli = process.env.MAKA_CLI || 'maka';
 
+const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const manifest = JSON.parse(readFileSync(join(root, 'maka.extension.json'), 'utf8'));
 assert.equal(manifest.schemaVersion, 1);
 assert.equal(manifest.id, 'maka.activity-monitor');
+assert.equal(manifest.version, packageJson.version);
+assert.equal(manifest.icon, 'cpu');
 assert.equal(manifest.application.host.implementation.kind, 'javascript');
 assert.equal(manifest.application.host.implementation.module, 'host.js');
 assert.equal(manifest.application.ui.module, 'ui.js');

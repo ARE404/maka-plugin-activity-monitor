@@ -1,8 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "maka.activity-monitor",
+  "version": "0.1.1",
   "displayName": "Activity Monitor",
   "description": "Inspect CPU, memory, and running processes in the quick launcher, and safely quit unresponsive tasks.",
+  "icon": "cpu",
   "application": {
     "host": {
       "implementation": {

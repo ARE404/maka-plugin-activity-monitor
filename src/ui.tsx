@@ -52,6 +52,7 @@ import { PanelIcon } from './icons';
 import { localizedKeywords, tr } from './locales';
 import {
   ActionButton,
+  bindTheme,
   bodyTextStyle,
   C,
   captionTextStyle,
@@ -69,6 +70,7 @@ import {
   secondaryTextStyle,
   sectionHeaderTextStyle,
   selectedRowStyle,
+  type WorkbenchTheme,
 } from './theme';
 
 const REFRESH_MS = 2500;
@@ -98,6 +100,9 @@ interface QuickPanelInput {
 
 interface UiActivationContext {
   application: UiHost;
+  readonly ui?: {
+    readonly theme?: WorkbenchTheme;
+  };
 }
 
 const keywords = () =>
@@ -1197,6 +1202,10 @@ function ActivityMonitorPanel(props: { host: UiHost; back(): void }) {
 }
 
 export function activate(context: UiActivationContext) {
+  const unbindTheme = bindTheme(context.ui?.theme ?? null);
+  cleanup(() => {
+    unbindTheme();
+  });
   return {
     exports: {
       tool: {

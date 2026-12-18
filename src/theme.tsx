@@ -73,75 +73,133 @@ const LIGHT = {
   dangerHover: '#c43c3c22',
 } as const;
 
-const isDark = () => platform.idiom === 'terminal' || colorScheme() !== 'light';
+export interface WorkbenchThemeColors {
+  readonly background?: string;
+  readonly surface?: string;
+  readonly raised?: string;
+  readonly text?: string;
+  readonly secondary?: string;
+  readonly muted?: string;
+  readonly accent?: string;
+  readonly accentHover?: string;
+  readonly accentText?: string;
+  readonly onAccent?: string;
+  readonly action?: string;
+  readonly actionHover?: string;
+  readonly onAction?: string;
+  readonly danger?: string;
+  readonly warning?: string;
+  readonly line?: string;
+  readonly lineSoft?: string;
+  readonly pressed?: string;
+  readonly sidebar?: string;
+  readonly chrome?: string;
+  readonly panel?: string;
+  readonly card?: string;
+  readonly floating?: string;
+}
+
+export interface WorkbenchTheme {
+  isDark?(): boolean;
+  readonly colors?: WorkbenchThemeColors;
+  radius?(n: number): number;
+  lineWidth?(): number;
+}
+
+let boundTheme: WorkbenchTheme | null = null;
+
+export function bindTheme(theme?: WorkbenchTheme | null): () => void {
+  const next = theme ?? null;
+  boundTheme = next;
+  return () => {
+    if (boundTheme === next) boundTheme = null;
+  };
+}
+
+const isDark = () => {
+  if (boundTheme?.isDark) return boundTheme.isDark();
+  return platform.idiom === 'terminal' || colorScheme() !== 'light';
+};
 const palette = () => (isDark() ? DARK : LIGHT);
+
+function withAlpha(color: string, alphaHex: string, fallback: string): string {
+  if (/^#[0-9a-fA-F]{6}$/.test(color)) return color + alphaHex;
+  if (/^#[0-9a-fA-F]{3}$/.test(color)) {
+    const [, r, g, b] = color;
+    return `#${r}${r}${g}${g}${b}${b}${alphaHex}`;
+  }
+  return fallback;
+}
 
 export const C = {
   get panel() {
-    return palette().background;
+    return boundTheme?.colors?.panel ?? boundTheme?.colors?.background ?? palette().background;
   },
   get chrome() {
-    return palette().sidebar;
+    return boundTheme?.colors?.chrome ?? boundTheme?.colors?.sidebar ?? palette().sidebar;
   },
   get card() {
-    return isDark() ? DARK.raised : LIGHT.surface;
+    return boundTheme?.colors?.card ?? (isDark() ? DARK.raised : LIGHT.surface);
   },
   get floating() {
-    return isDark() ? DARK.surface : LIGHT.background;
+    return boundTheme?.colors?.floating ?? (isDark() ? DARK.surface : LIGHT.background);
   },
   get text() {
-    return palette().text;
+    return boundTheme?.colors?.text ?? palette().text;
   },
   get secondary() {
-    return palette().secondary;
+    return boundTheme?.colors?.secondary ?? palette().secondary;
   },
   get muted() {
-    return palette().muted;
+    return boundTheme?.colors?.muted ?? palette().muted;
   },
   get accent() {
-    return palette().accent;
+    return boundTheme?.colors?.accent ?? palette().accent;
   },
   get action() {
-    return palette().action;
+    return boundTheme?.colors?.action ?? palette().action;
   },
   get actionHover() {
-    return palette().actionHover;
+    return boundTheme?.colors?.actionHover ?? palette().actionHover;
   },
   get onAction() {
-    return palette().onAction;
+    return boundTheme?.colors?.onAction ?? palette().onAction;
   },
   get danger() {
-    return palette().danger;
+    return boundTheme?.colors?.danger ?? palette().danger;
   },
   get warning() {
-    return palette().warning;
+    return boundTheme?.colors?.warning ?? palette().warning;
   },
   get line() {
-    return palette().line;
+    return boundTheme?.colors?.line ?? palette().line;
   },
   get lineSoft() {
-    return palette().lineSoft;
+    return boundTheme?.colors?.lineSoft ?? palette().lineSoft;
   },
   get hover() {
-    return palette().hover;
+    return withAlpha(C.text, isDark() ? '14' : '0d', palette().hover);
   },
   get active() {
-    return palette().active;
+    return (
+      boundTheme?.colors?.pressed ??
+      withAlpha(C.text, isDark() ? '22' : '17', palette().active)
+    );
   },
   get selected() {
-    return palette().selected;
+    return withAlpha(C.accent, isDark() ? '24' : '1a', palette().selected);
   },
   get dangerFill() {
-    return palette().dangerFill;
+    return withAlpha(C.danger, isDark() ? '20' : '14', palette().dangerFill);
   },
   get dangerHover() {
-    return palette().dangerHover;
+    return withAlpha(C.danger, isDark() ? '30' : '22', palette().dangerHover);
   },
 };
 
 export const PILL = 999;
-export const radius = (n: number) => n;
-export const lineWidth = () => 1;
+export const radius = (n: number) => (boundTheme?.radius ? boundTheme.radius(n) : n);
+export const lineWidth = () => (boundTheme?.lineWidth ? boundTheme.lineWidth() : 1);
 
 export const fontSizes = {
   micro: 10,
